@@ -1,0 +1,1 @@
+cost types 806, decision states 837246, rho 24577/10000, minimum slack 2095625, full weight 1000000000000

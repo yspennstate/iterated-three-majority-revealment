@@ -1,0 +1,13 @@
+round 0 LP margin 5.592e-04 fine-grid worst 2.004e-03 npts 268960
+round 1 LP margin 1.126e-04 fine-grid worst 1.520e-05 npts 269142
+round 2 LP margin 1.119e-04 fine-grid worst 3.766e-08 npts 269201
+round 3 LP margin 1.119e-04 fine-grid worst 3.766e-08 npts 269225
+round 4 LP margin 1.119e-04 fine-grid worst 3.766e-08 npts 269243
+round 5 LP margin 1.119e-04 fine-grid worst 3.766e-08 npts 269261
+round 6 LP margin 1.119e-04 fine-grid worst 3.766e-08 npts 269279
+round 7 LP margin 1.119e-04 fine-grid worst 3.766e-08 npts 269297
+round 8 LP margin 1.119e-04 fine-grid worst 3.766e-08 npts 269315
+round 9 LP margin 1.119e-04 fine-grid worst 3.766e-08 npts 269333
+status 0 relative margin s = 0.0001106244341412039
+c=25/57 cross=15782109/50000000
+phi=6333059/6250000,41719751/100000000,-7440163/50000000,311675813/50000000,-1163238673/25000000,18953611117/100000000,-8085179629/20000000,43275428753/100000000,-5431538399/25000000,490555821/12500000

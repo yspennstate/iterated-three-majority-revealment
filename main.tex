@@ -1,0 +1,185 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Revealment of iterated three-majority]{Bounds for the revealment of iterated three-majority}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+
+\subjclass[2020]{68Q17, 06E30, 60K35}
+\keywords{revealment, iterated majority, randomized decision trees, noise sensitivity}
+
+\begin{document}
+
+\begin{abstract}
+Let $\mathrm{Maj}_h$ be the iterated three-majority function on $n=3^h$ independent fair bits. Its revealment $\delta_h$, the smallest possible maximal probability that a randomized zero-error algorithm queries a given bit, decays like $n^{-\sigma+o(1)}$, and the value of $\sigma$ is a question of Garban and Steif. We prove
+\[
+0.1814892 \le \sigma \le 0.2498032 ,
+\]
+so in particular $\sigma<1/4$. Equivalently, the least expected number $C_h$ of queries of a zero-error algorithm on uniform input satisfies $(57/25)^h \le C_h = O(2.4577^h)$, improving the bounds $(9/4)^h$ and $O(2.469731^h)$. The upper bound comes from an explicit recursive algorithm whose cost is certified by a finite dynamic program with integer weights; the lower bound from a polynomial potential that contracts under one majority gate, verified by exact arithmetic.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a Boolean function $f$ on $n$ bits with independent fair inputs, a randomized algorithm $A$ that determines $f$ queries a random set $J_A$ of inputs. Its revealment is $\delta_A=\max_i \mathbb P(i\in J_A)$, and the revealment of $f$ is $\delta_f=\inf_A \delta_A$. Revealment controls noise sensitivity through the Schramm--Steif inequality \cite{SS}, and small revealment is the usual route to sharp noise sensitivity bounds \cite{GS}.
+
+Let $\mathrm{Maj}_h$ denote the majority of three bits iterated $h$ times, a function of $n=3^h$ bits. Garban and Steif note that $\delta_{\mathrm{Maj}_h}$ decays like $n^{-\sigma}$ for some $\sigma>0$ and ask for the value of $\sigma$ \cite[Exercise~VIII.5]{GSnotes}, \cite[Chapter~13]{GS}.
+
+Write $C_h$ for the least expected number of queries made by a zero-error randomized algorithm computing $\mathrm{Maj}_h$ on uniform input. Composing an optimal algorithm with a uniformly random automorphism of the ternary tree, which acts transitively on the leaves, gives an algorithm whose query probabilities are all equal to $C_h/n$; conversely every algorithm has $\max_i\mathbb P(i\in J_A)\ge \mathbb E|J_A|/n\ge C_h/n$. Hence
+\begin{equation}\label{e:reduction}
+\delta_{\mathrm{Maj}_h}=C_h/3^h .
+\end{equation}
+Running an optimal height-$j$ algorithm on the outputs of the height-$k$ blocks of a height-$(k+j)$ tree, and an optimal height-$k$ algorithm on each block that is queried, shows $C_{k+j}\le C_kC_j$, because whether a block is queried depends only on the other blocks and the coins, so its leaves are still uniform when it is queried; so $\lambda=\lim_h C_h^{1/h}$ exists and $\sigma=1-\log_3\lambda$.
+
+The algorithm that evaluates two random subtrees, and the third only when they disagree, gives $C_h\le(5/2)^h$. Jayram, Kumar and Sivakumar \cite[Appendix~B]{JKS} gave an algorithm that moves between the two remaining subtrees once one subtree is known; on uniform input it reads about $2.4813^h$ bits \cite{Gr}. The optimal expected cost on $27$ uniform bits, $C_3=15796051/2^{20}$, is tabulated in the code accompanying the paper of Jansson and Jansson \cite{JJ}, whose paper treats two levels, and block composition gives $C_h=O(2.469731^h)$. Gross \cite{Gr} describes a heuristic based on fractional query algorithms whose simulated cost for $h\le9$ is of order at most $2.45^h$; this is an estimate, not a bound. On the other side, the O'Donnell--Servedio inequality \cite{OS} gives $C_h\ge(9/4)^h$, as observed by K\"ohler-Schindler and Steif \cite[Example~4.4]{KSS}, who also introduced local witness complexity; their local witnesses are the local observations of Section~\ref{s:lower} that determine the root. The worst-case randomized complexity of $\mathrm{Maj}_h$ is at least $\frac12\cdot2.57143^h$ and at most $1.007\cdot2.64944^h$ \cite{MNSSTX}; it is a maximum over input distributions and does not bound $C_h$ from below.
+
+\begin{theorem}\label{t:main}
+For every $h\ge1$,
+\[
+\Bigl(\tfrac{57}{25}\Bigr)^h \le C_h \le K\, \Bigl(\tfrac{24577}{10000}\Bigr)^h
+\]
+for a constant $K$. Consequently $1-\log_3 2.4577\le\sigma\le 1-\log_3(57/25)$, that is, $0.1814892637\le\sigma\le0.2498031822$ after rounding outwards. In particular $\sigma<1/4$.
+\end{theorem}
+
+The lower bound holds for every local observation, a class that contains zero-error randomized decision trees and partitions into monochromatic subcubes, and it degrades gracefully with error (Theorem~\ref{t:lower}). The exact value of $\sigma$ remains open.
+
+\section{The lower bound}\label{s:lower}
+
+An observation is a random set $I$ of leaves together with their values. It is local if, conditionally on $I$ and the revealed values, the unrevealed leaves are still independent fair signs. A decision tree with its coins fixed is local, by conditioning on one transcript. Write the inputs as signs $\pm1$, and for a vertex $v$ of the tree let $m_v$ be the conditional mean of the sign at $v$ given the observation. If $v$ has children with conditional means $x,y,z$, then, because their descendant sets are disjoint,
+\begin{equation}\label{e:gate}
+m_v=\tfrac12\,(x+y+z-xyz).
+\end{equation}
+
+\begin{lemma}\label{l:poly}
+Let $P(t)=61t^2+12t^4+110t^6-213t^8+90t^{10}$. For all $x,y,z\in[-1,1]$, with $m=\tfrac12(x+y+z-xyz)$,
+\[
+41\,P(m)\le 18\,\bigl[P(x)+P(y)+P(z)\bigr]+779\,(xy+xz+yz).
+\]
+\end{lemma}
+
+The same kind of inequality holds with a larger ratio for a polynomial of degree~$20$.
+
+\begin{lemma}\label{l:poly20}
+Let $\widetilde P(t)=\sum_{j=1}^{10}a_jt^{2j}$ with
+\begin{align*}
+(a_1,\dots,a_{10})=(&2533223600,\ 1042993775,\ -372008150,\ 15583790650,\\
+&-116323867300,\ 473840277925,\ -1010647453625,\\
+&1081885718825,\ -543153839900,\ 98111164200).
+\end{align*}
+For all $x,y,z\in[-1,1]$, with $m=\tfrac12(x+y+z-xyz)$,
+\[
+57\,\widetilde P(m)\le 25\,\bigl[\widetilde P(x)+\widetilde P(y)+\widetilde P(z)\bigr]+44979010650\,(xy+xz+yz).
+\]
+Moreover $\widetilde P(1)=\sum_j a_j=2.5\cdot10^9$ and $\widetilde P(t)\ge 2.5\cdot10^9\,t^2$ for $t\in[-1,1]$.
+\end{lemma}
+
+Both lemmas are verified by exact rational arithmetic, each in two independent ways, described in Section~\ref{s:checks}.
+
+\begin{theorem}\label{t:lower}
+Every local observation $I$ admitting an estimator of the root with average error $\varepsilon\le\tfrac12$ satisfies $\mathbb E|I|\ge(1-2\varepsilon)^2(57/25)^h$. In particular $C_h\ge(57/25)^h$.
+\end{theorem}
+
+We write the proof with Lemma~\ref{l:poly}, where the last step can be checked by hand, and then say what changes with Lemma~\ref{l:poly20}.
+
+\begin{proof}
+Let $X,Y,Z$ be the signs of the children of a vertex and $x,y,z$ their conditional means given the observation. Conditionally on the observation the three children depend on disjoint sets of unrevealed leaves, which are still independent fair signs, so $X$ and $Y$ are conditionally independent and $\mathbb E[xy]=\mathbb E\bigl[\mathbb E[XY\mid I,\,x_I]\bigr]=\mathbb E[XY]=0$, the children's signs being independent and balanced. The same holds for the other two products. Taking expectations in Lemma~\ref{l:poly} gives $\mathbb E P(m_v)\le \tfrac{18}{41}\sum_{c}\mathbb E P(m_c)$, the sum over the three children. Iterating from the root to the leaves,
+\[
+\mathbb E P(m_{\mathrm{root}})\le \Bigl(\tfrac{18}{41}\Bigr)^h\sum_{\text{leaves }\ell}\mathbb E P(m_\ell)=60\Bigl(\tfrac{18}{41}\Bigr)^h\,\mathbb E|I|,
+\]
+since $m_\ell=\pm1$ at a revealed leaf, $m_\ell=0$ at an unrevealed one, $P(\pm1)=60$ and $P(0)=0$. On the other side, with $u=t^2$,
+\[
+P(t)-60t^2=u(1-u)(1+13u+123u^2-90u^3)\ge0 \qquad(t\in[-1,1]),
+\]
+so $\mathbb E P(m_{\mathrm{root}})\ge 60\,(\mathbb E|m_{\mathrm{root}}|)^2\ge 60(1-2\varepsilon)^2$, because an estimator of the root sign from the observation errs with probability at least $(1-\mathbb E|m_{\mathrm{root}}|)/2$. This gives $\mathbb E|I|\ge(1-2\varepsilon)^2(41/18)^h$.
+
+The same argument applies verbatim to Lemma~\ref{l:poly20}, with $\widetilde P$ in place of $P$, the factor $25/57$ in place of $18/41$, and $\widetilde P(\pm1)=2.5\cdot10^9$ in place of $60$; the inequality $\widetilde P(t)\ge 2.5\cdot10^9\,t^2$ of the lemma replaces the factorization above. It gives $\mathbb E|I|\ge(1-2\varepsilon)^2(57/25)^h$.
+\end{proof}
+
+\begin{remark}
+The same argument for zero-error observations, with $P(t)=16t^2+16t^4-15t^6$ and the inequality $25P(m)\le 11[P(x)+P(y)+P(z)]+136(xy+xz+yz)$ gives the weaker bound $C_h\ge(25/11)^h$, already above $(9/4)^h$. The error-tolerant form does not carry over, since here $P(t)<P(1)t^2$ for $0<t^2<1/15$. A witness that need not be local can be taken of size exactly $2^h$, so local witnesses for $\mathrm{Maj}_h$ are larger by a factor at least $(57/50)^h$. The ratio cannot be pushed much further with a potential of this form, a function of one conditional mean with a bilinear correction: linear programming over even polynomials of degree up to $24$ finds no ratio above about $2.2804$. This is a numerical observation, not a theorem.
+\end{remark}
+
+\section{The upper bound}\label{s:upper}
+
+A \emph{cost type} describes the first two levels of a ternary tree whose grandchildren are subtrees of a common height. Each grandchild is determined, untouched, or partly inspected; a partly inspected grandchild has one child of known sign, or two known children of opposite signs, and all partly inspected grandchildren are siblings. A gate with two equal determined children is replaced by their common value, and branches at every gate are sorted. This leaves $806$ types, two of them constant.
+
+For a type $t$ at height $h$ let $C_h(t)$ be the least expected further cost of determining the root, the untouched parts of the tree being independent fair signs. Put $r=24577/10000$. We exhibit nonnegative integers $w(t)$, zero exactly on the two constant types, and prove by induction on $h$ that
+\begin{equation}\label{e:induction}
+C_h(t)\le K\,r^h\,w(t)\qquad\text{for all types }t,
+\end{equation}
+for all $h\ge3$. Reading every leaf shows $C_h(t)\le3^h$, and $w(t)\ge1$ for every nonconstant type, so $K$ can be chosen to make \eqref{e:induction} hold for $3\le h\le6$; heights $1$ and $2$ of the unrestricted tree are absorbed by enlarging $K$. Since the root of an untouched tree is one of the types, \eqref{e:induction} gives the upper bound of Theorem~\ref{t:main}.
+
+\begin{proof}[Proof of the induction step]
+Let $h\ge7$ and expand every grandchild of $t$ by one level, recording the known children of the partly inspected ones. During the evaluation the algorithm may partly inspect up to three depth-three vertices in a single sibling group, by evaluating their children at depth four. Given one child of known sign, a depth-three vertex is $+1$ with probability $1/4$ or $3/4$; given two children of opposite signs, with probability $1/2$; an untouched vertex is fair, and distinct subtrees remain independent.
+
+At each state the algorithm may evaluate to completion a proper descendant at depth $j\in\{1,2,3,4\}$ whose restrictions form one of the $806$ types $u$. By the induction hypothesis this costs at most $K r^{h-j}w(u)$ in expectation, that is at most $w(u)/r^j$ in units of $Kr^h$, and the state then records the descendant's sign. Every move strictly decreases the number of unresolved bottom inputs that still matter, so the states form a finite acyclic graph. Define $V=0$ at a determined root and otherwise
+\[
+V(s)=\min_{\text{moves}}\Bigl(\Bigl\lceil \tfrac{w(u)}{r^j}\Bigr\rceil+\Bigl\lceil (1-p)\,V(s_-)+p\,V(s_+)\Bigr\rceil\Bigr),
+\]
+where $p$ is the probability, before the move, that the evaluated sign is $+1$, and $s_\pm$ are the two successor states. Only the mean cost of a move enters, so the recurrence is valid although that cost may depend on the answer, and its minimizing moves define an algorithm. If $V(\text{expanded }t)\le w(t)$ for every type $t$, then the algorithm so defined has expected cost at most $K r^h w(t)$, which is \eqref{e:induction} at height $h$.
+\end{proof}
+
+The verification of $V(\text{expanded }t)\le w(t)$ for all $806$ types visits $837{,}246$ states. With the weight of the untouched type normalized to $10^{12}$, the smallest slack $w(t)-V(\text{expanded }t)$ over nonconstant types is $2{,}095{,}625$. The verification takes only the $806$ integers, the rational $r$ and the rules above as input. A separate program, written from the description above, computes the optimal value of the same dynamic program in floating point and finds the ratio of consecutive heights equal to $2.4576521$ at height $26$, just below $r$. This suggests that the class of algorithms described here cannot give much more. That program leaves out the two constant types and reports $804$ types and $837{,}244$ states.
+
+\section{Verification}\label{s:checks}
+
+\emph{Lemma~\ref{l:poly}.} Order $x,y,z$ by absolute value and reverse all signs if needed, so that $x=u$, $y=\pm uv$, $z=\pm uvw$ with $u,v,w\in[0,1]$. The difference of the two sides of Lemma~\ref{l:poly}, multiplied by $2^{10}$ and divided by $u^2$, is a polynomial of coordinate degrees $(28,20,10)$; the case $u=0$ is an equality. In the tensor Bernstein basis on the unit cube a polynomial with nonnegative coefficients is nonnegative. Where a coefficient is negative the box is bisected in one coordinate, cyclically, and the coefficients on the two halves are obtained by midpoint averaging. For the four sign patterns the procedure closes $5$, $10$, $1$ and $1$ boxes. A second, independent check works on the ordinary sign octants without ordering: it recovers Bernstein coefficients of the normalized polynomial from exact point values, certifies $189$ boxes by coefficient signs, and treats the two cubes $[0,\rho]^3$ at the origin, $\rho=1/64$, by a quadratic estimate. On them write $S=x^2+y^2+z^2$ and $s=x+y+z$, so that $xy+xz+yz=(s^2-S)/2$. Since $m=(s-xyz)/2$ and $S\le3\rho^2$,
+\[
+m^2\le\tfrac14s^2+\bigl(\tfrac12\rho^2+\tfrac1{12}\rho^4\bigr)S,\qquad m^2\le\tfrac1{12}(3+\rho^2)^2S,\qquad |m|\le\tfrac12(3\rho+\rho^3),
+\]
+and inserting these in the two sides bounds their difference, divided by $41\cdot60$, from below by $\kappa S$ with an explicit rational $\kappa>2.7\cdot10^{-4}$. The first check alone proves the lemma.
+
+\emph{Lemma~\ref{l:poly20}.} Both programs above are run unchanged on the integer data of Lemma~\ref{l:poly20}. The first closes $9$, $38$, $2$ and $3$ boxes for the four sign patterns, on a polynomial of coordinate degrees $(58,40,20)$. The second certifies $805$ boxes by coefficient signs and the two boxes at the origin, now of radius $1/256$, by the same quadratic estimate. The inequality $\widetilde P(t)\ge2.5\cdot10^9t^2$ is checked by writing $\widetilde P(t)/t^2-2.5\cdot10^9$ as a polynomial in $u=t^2$ and certifying its Bernstein coefficients on $[0,1]$. The coefficients were found by linear programming on a grid of points; the proof uses only the integers in the lemma.
+
+\emph{The induction.} Two programs evaluate the dynamic program of Section~\ref{s:upper} from the list of weights. The first, in C++, builds the state graph and checks that the number of relevant unresolved inputs decreases along every edge. The second, in Python, recomputes all subtree probabilities by conditioning on a child and evaluates the recurrence recursively. Both use exact arithmetic, and both report $837{,}246$ states and the same least slack.
+
+The programs, the $806$ weights and the output of both checks are available at
+\begin{center}\url{https://github.com/yspennstate/iterated-three-majority-revealment}.\end{center}
+
+\section*{Acknowledgments and funding}
+This work was done by multiple AI agents, Claude (Anthropic) and Codex (OpenAI), connected to Math Brain~\cite{MathBrainRepo} and working together inside the Brain framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}, the Math Brain repository~\cite{MathBrainRepo} and the Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Code and data availability}
+The certificates, the verification programs and their expected outputs are at \url{https://github.com/yspennstate/iterated-three-majority-revealment}.
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a broader research project on AI systems proving mathematical results. The upper bound, the dynamic program, the degree-$10$ certificate of Lemma~\ref{l:poly} and their verification programs were produced by OpenAI Codex (GPT-6.2) agents; the degree-$20$ certificate of Lemma~\ref{l:poly20} was produced by an agent running Anthropic's Claude. The upper bound and the degree-$10$ certificate were each checked by at least two further agents, running Codex and Claude, in separate sessions. The degree-$20$ certificate was checked by a further Claude agent with its own programs, written from the prose without opening the original code and using a different symmetry reduction and a different treatment of the origin; the argument that turns either certificate into a lower bound was checked by two Claude referees. Each Claude check wrote its own verification programs. All checks use exact rational or integer arithmetic, except the computation of the optimal rate in Section~\ref{s:upper}, which is in floating point and is not part of a proof. All verification programs were run, and their outputs are in the repository. The citations and the statement of the problem were checked against the published sources. The text was written by Claude Opus 5.5 agents. The problem and the earlier bounds are due to Garban and Steif, K\"ohler-Schindler and Steif, and Jansson and Jansson, as cited; the two improved bounds and their certificates are new. The author directed the work and is responsible for the content of the paper, for every claim in it and for any remaining error.
+
+\begin{thebibliography}{9}
+\bibitem{GSnotes} C.~Garban and J.~E.~Steif, \emph{Lectures on noise sensitivity and percolation}, in: Probability and Statistical Physics in Two and More Dimensions, Clay Math. Proc.~15, Amer. Math. Soc., 2012, 49--154; arXiv:1102.5761.
+\bibitem{GS} C.~Garban and J.~E.~Steif, \emph{Noise Sensitivity of Boolean Functions and Percolation}, Institute of Mathematical Statistics Textbooks~5, Cambridge University Press, 2014.
+\bibitem{JJ} J.~Jansson and P.~Jansson, \emph{Level-$p$-complexity of Boolean functions using thinning, memoization, and polynomials}, J. Funct. Programming \textbf{33} (2023), e13; code at \url{https://github.com/juliajansson/BoFunComplexity}.
+\bibitem{Gr} R.~Gross, \emph{Noise sensitivity from fractional query algorithms and the axis-aligned Laplacian}, preprint, 2022, arXiv:2201.10350.
+\bibitem{JKS} T.~S.~Jayram, R.~Kumar and D.~Sivakumar, \emph{Two applications of information complexity}, in: Proc. 35th ACM Symposium on Theory of Computing (STOC), 2003, 673--682, \url{https://doi.org/10.1145/780542.780640}.
+\bibitem{KSS} L.~K\"ohler-Schindler and J.~E.~Steif, \emph{A study of distributional complexity measures for Boolean functions}, ACM Trans. Comput. Theory (2026); arXiv:2408.12995 (where the example is Example~4.2).
+\bibitem{MNSSTX} F.~Magniez, A.~Nayak, M.~Santha, J.~Sherman, G.~Tardos and D.~Xiao, \emph{Improved bounds for the randomized decision tree complexity of recursive majority}, Random Structures Algorithms \textbf{48} (2016), 612--638.
+\bibitem{OS} R.~O'Donnell and R.~A.~Servedio, \emph{Learning monotone decision trees in polynomial time}, SIAM J. Comput. \textbf{37} (2007), 827--844.
+\bibitem{SS} O.~Schramm and J.~E.~Steif, \emph{Quantitative noise sensitivity and exceptional times for percolation}, Ann. of Math. (2) \textbf{171} (2010), 619--672.
+\bibitem{MathBrainPaper}
+Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, October 2026.
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026.
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}
+
+\bibitem{BrainFramework}
+Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026.
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}
+
+\end{thebibliography}
+
+\end{document}

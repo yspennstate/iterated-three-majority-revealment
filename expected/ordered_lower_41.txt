@@ -1,0 +1,4 @@
+signs +1,+1 | degree (28, 20, 10) | 5 boxes | depth 4
+signs +1,-1 | degree (28, 20, 10) | 10 boxes | depth 9
+signs -1,+1 | degree (28, 20, 10) | 1 boxes | depth 0
+signs -1,-1 | degree (28, 20, 10) | 1 boxes | depth 0

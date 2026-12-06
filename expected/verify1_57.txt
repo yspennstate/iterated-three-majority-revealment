@@ -1,0 +1,7 @@
+parent 57 children 25 cross 44979010650
+P coefficients (2533223600, 1042993775, -372008150, 15583790650, -116323867300, 473840277925, -1010647453625, 1081885718825, -543153839900, 98111164200)
+signs +1,+1 | degree (58, 40, 20) | 9 boxes | depth 7
+signs +1,-1 | degree (58, 40, 20) | 38 boxes | depth 15
+signs -1,+1 | degree (58, 40, 20) | 2 boxes | depth 1
+signs -1,-1 | degree (58, 40, 20) | 3 boxes | depth 2
+CERTIFIED

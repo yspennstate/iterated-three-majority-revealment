@@ -1,0 +1,3 @@
+c=18/41, cross=19/60, phi coefficients=[Fraction(61, 60), Fraction(1, 5), Fraction(11, 6), Fraction(-71, 20), Fraction(3, 2)]
+189 boxes by coefficients; 2 by the origin bound; maximum depth 8
+expected queries >= (41/18)^h; revealment exponent <= 0.2506907876
